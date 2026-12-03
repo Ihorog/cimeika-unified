@@ -34,12 +34,22 @@ function _loadInitialState() {
     }
 
     // Migrate legacy CI_GITAPI_URL key (from PR#104)
-    const legacyUrl = localStorage.getItem(LEGACY_GITAPI_KEY);
+    let legacyUrl;
+    try {
+        legacyUrl = localStorage.getItem(LEGACY_GITAPI_KEY);
+    } catch {
+        return state;
+    }
     if (legacyUrl) {
         state.runtime = state.runtime || {};
         state.runtime.ci_gitapi_url = legacyUrl;
-        localStorage.removeItem(LEGACY_GITAPI_KEY);
-        _persist(state);
+        // Keep the recoverable legacy value if the new storage write fails.
+        try {
+            _persist(state);
+            localStorage.removeItem(LEGACY_GITAPI_KEY);
+        } catch {
+            // The in-memory state stays usable. Retry migration on the next load.
+        }
     }
 
     return state;
@@ -65,18 +75,20 @@ function getState() {
  */
 function commitState(partial) {
     // Two-level shallow merge: top-level objects are merged with Object.assign
+    const next = { ..._state };
     for (const key of Object.keys(partial)) {
         if (
             typeof partial[key] === 'object' &&
             partial[key] !== null &&
             !Array.isArray(partial[key])
         ) {
-            _state[key] = Object.assign({}, _state[key] || {}, partial[key]);
+            next[key] = Object.assign({}, _state[key] || {}, partial[key]);
         } else {
-            _state[key] = partial[key];
+            next[key] = partial[key];
         }
     }
-    _persist(_state);
+    _persist(next);
+    _state = next;
 
     const snapshot = getState();
     window.dispatchEvent(new CustomEvent('ci:state_changed', { detail: snapshot }));
