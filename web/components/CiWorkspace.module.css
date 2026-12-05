@@ -11,3 +11,5 @@
 .tile p{font-size:.9rem;color:#bac3d1}
 .tile span{position:absolute;top:20px;right:18px;color:#b8c9e5}
 .tile:hover,.tile:focus-visible,.entry:focus-visible{border-color:#e4c77f;outline:2px solid #e4c77f;outline-offset:3px}
+
+button.entry{background:#252b37;font-size:1rem;cursor:pointer}button.entry:disabled{opacity:.6;cursor:wait}

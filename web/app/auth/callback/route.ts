@@ -1,34 +1,14 @@
-import { createServerClient } from '@supabase/ssr'
-import { cookies } from 'next/headers'
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server';
+import { createClient } from '@/lib/supabase/server';
 
-export async function GET(request: Request) {
-  const { searchParams, origin } = new URL(request.url)
-  const code = searchParams.get('code')
-  const next = searchParams.get('next') ?? '/ci'
-
-  if (code) {
-    const cookieStore = await cookies()
-    type CookieToSet = {
-      name: string
-      value: string
-      options?: Parameters<typeof cookieStore.set>[2]
-    }
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        cookies: {
-          getAll() { return cookieStore.getAll() },
-          setAll(cookiesToSet: CookieToSet[]) {
-            cookiesToSet.forEach(({ name, value, options }) =>
-              cookieStore.set(name, value, options))
-          },
-        },
-      }
-    )
-    const { error } = await supabase.auth.exchangeCodeForSession(code)
-    if (!error) return NextResponse.redirect(`${origin}${next}`)
+export async function GET(request: NextRequest) {
+  const code=request.nextUrl.searchParams.get('code');
+  if(code&&process.env.NEXT_PUBLIC_SUPABASE_URL&&process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY){
+    try{
+      const sb=await createClient();
+      const {error}=await sb.auth.exchangeCodeForSession(code);
+      if(!error)return NextResponse.redirect(new URL('/ci',request.url));
+    }catch{}
   }
-  return NextResponse.redirect(`${origin}/auth?error=callback`)
+  return NextResponse.redirect(new URL('/auth?error=confirmation',request.url));
 }
