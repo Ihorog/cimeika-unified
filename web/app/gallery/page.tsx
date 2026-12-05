@@ -26,11 +26,12 @@ export default function GalleryPage() {
       <div className="module-header">
         <div>
           <h1>Галерея</h1>
-          <p className="module-subtitle">Медіа ресурси та творчі роботи</p>
+          <p className="module-subtitle">Медіа та творчі роботи · локальний перегляд</p>
         </div>
-        <button className="btn-primary" onClick={() => inputRef.current?.click()}>↑ Завантажити</button>
+        <button className="btn-primary" onClick={() => inputRef.current?.click()}>↑ Відкрити файли</button>
         <input ref={inputRef} type="file" multiple accept="image/*,video/*,audio/*" style={{ display: 'none' }} onChange={handleUpload} />
       </div>
+      <p className="text-muted">Файли не надсилаються на сервер і зникають після закриття сторінки.</p>
       <div className="filter-tabs">
         {(Object.keys(TYPE_LABELS) as MediaType[]).map(t => (
           <button key={t} className={`filter-tab${filter === t ? ' filter-tab--active' : ''}`} onClick={() => setFilter(t)}>{TYPE_LABELS[t]}</button>

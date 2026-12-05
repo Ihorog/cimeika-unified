@@ -5,13 +5,16 @@ const PROTECTED = ['/ci', '/kazkar', '/podija', '/nastrij', '/malya', '/kalendar
 
 export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname
-  const isProtected = PROTECTED.some(p => path.startsWith(p))
+  const isProtected = PROTECTED.some(p => path === p || path.startsWith(p + '/'))
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 
   if (!supabaseUrl || !supabaseKey) {
     if (isProtected) {
-      return NextResponse.redirect(new URL('/auth?error=unconfigured', request.url))
+      const target = new URL('/auth', request.url)
+      target.searchParams.set('error', 'unconfigured')
+      target.searchParams.set('next', path)
+      return NextResponse.redirect(target)
     }
     return NextResponse.next()
   }
@@ -39,7 +42,11 @@ export async function middleware(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser()
 
   if (isProtected && !user) {
-    return NextResponse.redirect(new URL('/auth', request.url))
+    const target = new URL('/auth', request.url)
+    target.searchParams.set('next', path)
+    const redirect = NextResponse.redirect(target)
+    supabaseResponse.cookies.getAll().forEach(cookie => redirect.cookies.set(cookie))
+    return redirect
   }
 
   return supabaseResponse

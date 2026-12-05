@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import styles from './RootEntrance.module.css';
 import { Navigation } from './Navigation';
+import { CiWorkspace } from './CiWorkspace';
 
 type Phase = 'rest' | 'approach' | 'contact' | 'resonance' | 'open';
 
@@ -10,7 +11,7 @@ const CI_MARK = 'https://raw.githubusercontent.com/Ihorog/media/main/brand/ci/Ci
 
 export function RootEntrance() {
   const [opened, setOpened] = useState(false);
-  return opened ? <Navigation /> : <EntranceAnimation onOpen={() => setOpened(true)} />;
+  return opened ? <><Navigation /><main className="main-content"><CiWorkspace guest /></main></> : <EntranceAnimation onOpen={() => setOpened(true)} />;
 }
 
 function EntranceAnimation({ onOpen }: { onOpen: () => void }) {
