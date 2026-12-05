@@ -52,7 +52,7 @@ export function CiWorkspace({guest=false}:{guest?:boolean}) {
       {!guest&&status==='loading'&&<p role="status">Перевірка простору…</p>}
       {!guest&&status==='empty'&&<><p>Створи свій перший простір. Він належатиме твоєму обліковому запису.</p><button className={styles.entry} disabled={busy} onClick={createSpace}>{busy?'Створення…':'Створити мій простір'}</button></>}
       {!guest&&status==='error'&&<p role="alert">Не вдалося перевірити простір. Онови сторінку або повтори вхід.</p>}
-      {!guest&&notice&&<p role="status" className={styles.note}>{notice}</p>
+      {!guest&&notice&&<p role="status" className={styles.note}>{notice}</p>}
     </div>
     <div className={styles.grid}>{modules.map(m=><Link key={m.href} href={m.href} className={styles.tile}><h2>{m.title}</h2><p>{m.text}</p><span aria-hidden="true">↗</span></Link>)}</div>
   </section>;
