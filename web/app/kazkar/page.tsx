@@ -30,18 +30,28 @@ export default function KazkarPage() {
   const [graph, setGraph] = useState<GraphData | null>(null)
   const [active, setActive] = useState<number | null>(null)
   const [loading, setLoading] = useState(true)
+  const [failed, setFailed] = useState(false)
+  const [attempt,setAttempt] = useState(0)
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
-    Promise.all([
-      fetch(`${API}/legenda/narratives`).then(r => r.json()),
-      fetch(`${API}/legenda/graph`).then(r => r.json()),
-    ]).then(([n, g]) => {
-      if (n.ok) setNarratives(n.data)
-      if (g.ok) setGraph(g.data)
-      setLoading(false)
-    })
-  }, [])
+    const controller = new AbortController()
+    const timeout = window.setTimeout(()=>controller.abort(),10000)
+    let disposed = false
+    setLoading(true);setFailed(false)
+    const load = async (path:string) => {
+      const r=await fetch(API+path,{signal:controller.signal})
+      if(!r.ok) throw Error('API unavailable')
+      const data=await r.json()
+      if(!data.ok) throw Error('Invalid response')
+      return data.data
+    }
+    Promise.all([load('/legenda/narratives'),load('/legenda/graph')]).then(([n,g])=>{
+      if(!Array.isArray(n)||!Array.isArray(g?.nodes)||!Array.isArray(g?.edges)) throw Error('Invalid data')
+      if(!disposed){setNarratives(n);setGraph(g)}
+    }).catch(()=>{if(!disposed)setFailed(true)}).finally(()=>{window.clearTimeout(timeout);if(!disposed)setLoading(false)})
+    return ()=>{disposed=true;controller.abort();window.clearTimeout(timeout)}
+  }, [attempt])
 
   // Canvas граф
   useEffect(() => {
@@ -119,7 +129,7 @@ export default function KazkarPage() {
     </div>
   )
 
-  const activeNarrative = narratives.find(n => n.number === active)
+  if(failed) return <section className="page-module"><h1>Казкар</h1><p role="alert">Легенда Сі тимчасово недоступна. Дані не підмінено вигаданими.</p><button className="btn-primary" onClick={()=>setAttempt(a=>a+1)}>Повторити</button></section>
 
   return (
     <main style={{minHeight:'100dvh',background:'#080910',color:'#DDE0EA',fontFamily:'Onest,sans-serif'}}>

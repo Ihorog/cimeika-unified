@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 const modules = [
-  { href: '/',          emoji: '⚙️',  label: 'Сі'       },
+  { href: '/ci',        emoji: '⚙️',  label: 'Сі'       },
   { href: '/kazkar',    emoji: '📖',  label: 'Казкар'   },
   { href: '/podija',    emoji: '📅',  label: 'ПоДія'    },
   { href: '/nastrij',   emoji: '💭',  label: 'Настрій'  },
