@@ -2,12 +2,18 @@
 
 import { useEffect, useRef, useState } from 'react';
 import styles from './RootEntrance.module.css';
+import { Navigation } from './Navigation';
 
 type Phase = 'rest' | 'approach' | 'contact' | 'resonance' | 'open';
 
 const CI_MARK = 'https://raw.githubusercontent.com/Ihorog/media/main/brand/ci/Ci-192.png';
 
 export function RootEntrance() {
+  const [opened, setOpened] = useState(false);
+  return opened ? <Navigation /> : <EntranceAnimation onOpen={() => setOpened(true)} />;
+}
+
+function EntranceAnimation({ onOpen }: { onOpen: () => void }) {
   const surfaceRef = useRef<HTMLElement>(null);
   const timersRef = useRef<number[]>([]);
   const [phase, setPhase] = useState<Phase>('rest');
@@ -42,12 +48,14 @@ export function RootEntrance() {
   };
 
   const activate = () => {
+    if (timersRef.current.length > 0) return;
     clearTimers();
     setPhase('contact');
 
     timersRef.current.push(
       window.setTimeout(() => setPhase('resonance'), 120),
       window.setTimeout(() => setPhase('open'), 1120),
+      window.setTimeout(onOpen, 1300),
     );
   };
 
@@ -83,7 +91,7 @@ export function RootEntrance() {
             if (phase === 'approach') setPhase('rest');
           }}
           onPointerDown={() => {
-            if (phase !== 'resonance') setPhase('contact');
+            if (timersRef.current.length === 0) setPhase('contact');
           }}
           onClick={activate}
         >
